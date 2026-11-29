@@ -26,3 +26,11 @@ The [dockerhub image](https://hub.docker.com/repository/docker/akb74/metamath-cm
 
 will pull from dockerhub if you don't have a local build.
 
+## Regression tests
+
+The tests live in the [test](test) directory and are not run as part of `docker build`. To build the image and run them:
+
+    docker compose -f test/compose.yaml run --rm --build test
+
+This currently runs each command in [verifier-commands](verifier-commands) against set.mm and expects an exit code of 0. Note that some verifiers (e.g. metamath.exe) exit with 0 even when verification fails, so this mainly checks that every tool is installed and runs.
+

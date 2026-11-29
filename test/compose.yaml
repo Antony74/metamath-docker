@@ -1,0 +1,16 @@
+# Regression tests for the metamath-cmds image.
+#
+# Run from the repository root with:
+#   docker compose -f test/compose.yaml run --rm --build test
+
+name: metamath-docker-test
+
+services:
+  test:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    volumes:
+      - .:/test:ro
+    working_dir: /set.mm
+    command: ["sh", "/test/run-tests"]
