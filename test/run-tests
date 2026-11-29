@@ -1,31 +1,38 @@
 #!/bin/sh
-# Run every command in /set.mm/verifier-commands and expect an exit code of 0.
-# All commands are run, even after a failure; a summary is printed at the end
-# and the script exits non-zero if any command failed.
-
-cd /set.mm || exit 1
+# Regression tests for the metamath-cmds image. Each test is a shell command
+# that is expected to exit with code 0:
+#   1. every command in /set.mm/verifier-commands (run from /set.mm)
+#   2. the metamath-test suite for all drivers (run from /metamath-test)
+# All tests are run, even after a failure; a summary is printed at the end
+# and the script exits non-zero if any test failed.
 
 passed=""
 failed=""
 
-while IFS= read -r cmd || [ -n "$cmd" ]; do
-  [ -z "$cmd" ] && continue
-
-  echo "=== RUN: $cmd"
-  sh -c "$cmd" </dev/null
+# Run command $2 in directory $1 and record whether it passed
+run_test () {
+  echo "=== RUN: $2"
+  (cd "$1" && sh -c "$2" </dev/null)
   result="$?"
 
   if [ "$result" = 0 ]; then
-    echo "=== PASS: $cmd"
-    passed="$passed$cmd
+    echo "=== PASS: $2"
+    passed="$passed$2
 "
   else
-    echo "=== FAIL (exit code $result): $cmd"
-    failed="$failed$cmd (exit code $result)
+    echo "=== FAIL (exit code $result): $2"
+    failed="$failed$2 (exit code $result)
 "
   fi
   echo
-done <verifier-commands
+}
+
+while IFS= read -r cmd || [ -n "$cmd" ]; do
+  [ -z "$cmd" ] && continue
+  run_test /set.mm "$cmd"
+done </set.mm/verifier-commands
+
+run_test /metamath-test ./run-testsuite-all-drivers
 
 echo "=== SUMMARY"
 printf '%s' "$passed" | sed 's/^/PASS: /'

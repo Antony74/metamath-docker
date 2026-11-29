@@ -32,5 +32,7 @@ The tests live in the [test](test) directory and are not run as part of `docker 
 
     docker compose -f test/compose.yaml run --rm --build test
 
-This currently runs each command in [verifier-commands](verifier-commands) against set.mm and expects an exit code of 0. Note that some verifiers (e.g. metamath.exe) exit with 0 even when verification fails, so this mainly checks that every tool is installed and runs.
+This runs each command in [verifier-commands](verifier-commands) against set.mm and expects an exit code of 0. Note that some verifiers (e.g. metamath.exe) exit with 0 even when verification fails, so this mainly checks that every tool is installed and runs.
+
+It then runs the [metamath-test](https://github.com/david-a-wheeler/metamath-test) suite for all drivers, which checks that each verifier accepts a set of good .mm files and rejects a set of bad ones.
 
