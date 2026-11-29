@@ -20,6 +20,9 @@ RUN apt-get install -y openjdk-17-jre
 # mmverify.py: add Python
 RUN apt-get install -y python3
 
+# hmm: GHC's runtime links against libnuma
+RUN apt-get install -y libnuma1
+
 # versions: record platform and base packages
 RUN { \
       echo "== Platform =="; \
@@ -36,9 +39,8 @@ WORKDIR /build
 # metamath.exe, checkmm, hmm: dependencies for building C/C++ and Haskell programs
 RUN apt-get install -y build-essential
 
-# hmm: dependencies for building and running Haskell programs (GHC's runtime links against libnuma)
+# hmm: dependencies for building Haskell programs
 RUN apt-get install -y ghc
-RUN apt-get install -y libnuma1
 
 # metamath-knife: dependencies for building Rust programs
 RUN curl https://sh.rustup.rs -sSf | sh -s -- -y
