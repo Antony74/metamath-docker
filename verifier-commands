@@ -5,3 +5,4 @@ checkmmc set.mm
 checkmm set.mm
 python3 mmverify.py set.mm
 hmmverify < demo0.mm
+yamma get set.mm impt dju1p1e2

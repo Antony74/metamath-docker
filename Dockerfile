@@ -125,6 +125,9 @@ COPY --from=metamath-build /build/metamath-knife/target/release/metamath-knife /
 # checkmm-ts
 RUN npm install --global checkmm
 
+# yamma-hl-cli
+RUN npm install --global yamma-hl-cli
+
 # prettier-plugin-mm (beta)
 RUN npm install --global prettier
 RUN npm install --global prettier-plugin-mm

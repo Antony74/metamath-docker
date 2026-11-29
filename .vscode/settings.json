@@ -9,12 +9,14 @@
         "esac",
         "flto",
         "fomit",
+        "impt",
         "libgmp",
         "libnuma",
         "Metamath",
         "mmverify",
         "mmverifypy",
-        "rustc"
+        "rustc",
+        "yamma"
     ],
     "files.associations": {
         "vector": "cpp",
