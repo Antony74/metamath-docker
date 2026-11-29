@@ -65,7 +65,7 @@ RUN make
 
 # checkmm: get and build
 WORKDIR /build/checkmm
-COPY checkmm.cpp checkmm.cpp
+RUN curl https://us.metamath.org/downloads/checkmm.cpp -o checkmm.cpp
 RUN g++ checkmm.cpp -o checkmmc -O3 -funroll-loops -finline-functions -fomit-frame-pointer -Wall -pedantic -static -flto
 
 # define the final container
