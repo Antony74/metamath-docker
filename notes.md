@@ -12,3 +12,7 @@ This is for studying the performance of a metamatch command in the context of th
 
     sudo perf record -g -- checkmmc set.mm
     perf report
+
+## To push to hub.docker.com with example tag '6'
+
+docker buildx build --platform linux/amd64,linux/arm64 -t akb74/metamath-cmds:6 -t akb74/metamath-cmds:latest --push .
