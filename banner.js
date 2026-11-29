@@ -18,7 +18,6 @@ const main = async () => {
       `Please find below, an example command for each of the tools provided here:`,
       `${noColor}`,
       verifierCommands.trim(),
-      `hmmverify < demo0.mm`,
       `prettier --write demo0.mm`,
       `alt-mm set.mm`,
       `./benchmark-all`,
