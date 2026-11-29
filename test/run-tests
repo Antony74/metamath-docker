@@ -3,27 +3,20 @@
 # that is expected to exit with code 0:
 #   1. every command in /set.mm/verifier-commands (run from /set.mm)
 #   2. the metamath-test suite for all drivers (run from /metamath-test)
-# All tests are run, even after a failure; a summary is printed at the end
-# and the script exits non-zero if any test failed.
+# Fails fast: stops at the first test that fails, exiting with its exit code.
 
-passed=""
-failed=""
-
-# Run command $2 in directory $1 and record whether it passed
+# Run command $2 in directory $1, exiting the script if it fails
 run_test () {
   echo "=== RUN: $2"
   (cd "$1" && sh -c "$2" </dev/null)
   result="$?"
 
-  if [ "$result" = 0 ]; then
-    echo "=== PASS: $2"
-    passed="$passed$2
-"
-  else
+  if [ "$result" != 0 ]; then
     echo "=== FAIL (exit code $result): $2"
-    failed="$failed$2 (exit code $result)
-"
+    exit "$result"
   fi
+
+  echo "=== PASS: $2"
   echo
 }
 
@@ -34,8 +27,4 @@ done </set.mm/verifier-commands
 
 run_test /metamath-test ./run-testsuite-all-drivers
 
-echo "=== SUMMARY"
-printf '%s' "$passed" | sed 's/^/PASS: /'
-printf '%s' "$failed" | sed 's/^/FAIL: /'
-
-[ -z "$failed" ]
+echo "=== ALL TESTS PASSED"
