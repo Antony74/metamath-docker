@@ -20,6 +20,15 @@ RUN apt-get install -y openjdk-17-jre
 # mmverify.py: add Python
 RUN apt-get install -y python3
 
+# versions: record platform and base packages
+RUN { \
+      echo "== Platform =="; \
+      . /etc/os-release && echo "$PRETTY_NAME"; \
+      echo; \
+      echo "== apt packages =="; \
+      dpkg-query -W -f='${Package} ${Version}\n' bash curl zip git hyperfine nodejs npm openjdk-17-jre python3; \
+    } > /versions.txt
+
 # define the metamath-build container
 FROM metamath-base AS metamath-build
 WORKDIR /build
@@ -67,6 +76,26 @@ RUN make
 WORKDIR /build/checkmm
 RUN curl https://us.metamath.org/downloads/checkmm.cpp -o checkmm.cpp
 RUN g++ checkmm.cpp -o checkmmc -O3 -funroll-loops -finline-functions -fomit-frame-pointer -Wall -pedantic -static -flto
+
+# versions: record build tools and the sources built in this stage
+WORKDIR /build
+RUN { \
+      echo; \
+      echo "== Build tools =="; \
+      dpkg-query -W -f='${Package} ${Version}\n' build-essential ghc; \
+      gcc --version | head -n 1; \
+      g++ --version | head -n 1; \
+      $HOME/.cargo/bin/rustc --version; \
+      $HOME/.cargo/bin/cargo --version; \
+      echo; \
+      echo "== Verifiers built from source =="; \
+      echo "metamath.exe: $(./metamath/src/metamath 'exit' | grep -m 1 -i version | sed 's/ *Type HELP.*//')"; \
+      echo "metamath-knife: $(./metamath-knife/target/release/metamath-knife --version) (git $(git -C metamath-knife log -1 --format='%h %cs'))"; \
+      echo "mmverify.py: git $(git -C mmverify.py log -1 --format='%h %cs')"; \
+      echo "mmj2: git $(git -C mmj2 log -1 --format='%h %cs')"; \
+      echo "hmm: hmm.zip sha256 $(sha256sum hmm.zip | cut -c 1-16)"; \
+      echo "checkmm: checkmm.cpp sha256 $(sha256sum checkmm/checkmm.cpp | cut -c 1-16)"; \
+    } > /build/versions.txt
 
 # define the final container
 FROM metamath-base
@@ -139,6 +168,24 @@ COPY --from=metamath-build /build/hmm/hmmverify /usr/bin/hmmverify
 COPY --from=metamath-build /build/hmm/hmmprint /usr/bin/hmmprint
 COPY --from=metamath-build /build/hmm/hmmextract /usr/bin/hmmextract
 
+# versions: combine with build-stage versions, add final-stage installs, and print
+COPY --from=metamath-build /build/versions.txt /tmp/build-versions.txt
+RUN { \
+      cat /tmp/build-versions.txt; \
+      echo; \
+      echo "== npm global packages =="; \
+      npm ls --global --depth=0; \
+      echo; \
+      echo "== git clones =="; \
+      echo "alt-mm: git $(git -C /git/alt-mm log -1 --format='%h %cs')"; \
+      echo "set.mm: git $(git -C /set.mm log -1 --format='%h %cs')"; \
+      echo "metamath-test: git $(git -C /metamath-test log -1 --format='%h %cs')"; \
+    } >> /versions.txt && rm /tmp/build-versions.txt
+
 # When run, launch the shell in set.mm
 WORKDIR /set.mm
+
+# versions: print them as the last step of the build
+RUN cat /versions.txt
+
 CMD ["bash"]

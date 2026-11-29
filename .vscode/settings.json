@@ -5,6 +5,7 @@
         "checkmmc",
         "cmds",
         "dockerhub",
+        "dpkg",
         "flto",
         "fomit",
         "libgmp",
