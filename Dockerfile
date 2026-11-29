@@ -1,5 +1,5 @@
 # define the metamath-base container
-FROM ubuntu:24.04 AS metamath-base
+FROM ubuntu:26.04 AS metamath-base
 RUN apt-get update
 
 # tools used as part of the build process and/or which may also come in handy while
@@ -36,8 +36,9 @@ WORKDIR /build
 # metamath.exe, checkmm, hmm: dependencies for building C/C++ and Haskell programs
 RUN apt-get install -y build-essential
 
-# hmm: dependencies for building Haskell programs
+# hmm: dependencies for building and running Haskell programs (GHC's runtime links against libnuma)
 RUN apt-get install -y ghc
+RUN apt-get install -y libnuma1
 
 # metamath-knife: dependencies for building Rust programs
 RUN curl https://sh.rustup.rs -sSf | sh -s -- -y

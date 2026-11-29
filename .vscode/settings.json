@@ -9,6 +9,7 @@
         "flto",
         "fomit",
         "libgmp",
+        "libnuma",
         "Metamath",
         "mmverify",
         "mmverifypy"
