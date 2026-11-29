@@ -6,13 +6,15 @@
         "cmds",
         "dockerhub",
         "dpkg",
+        "esac",
         "flto",
         "fomit",
         "libgmp",
         "libnuma",
         "Metamath",
         "mmverify",
-        "mmverifypy"
+        "mmverifypy",
+        "rustc"
     ],
     "files.associations": {
         "vector": "cpp",

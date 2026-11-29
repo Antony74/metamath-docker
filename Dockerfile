@@ -10,9 +10,15 @@ RUN apt-get install -y zip
 RUN apt-get install -y git
 RUN apt-get install -y hyperfine
 
-# checkmm-ts: install node
-RUN apt-get install -y nodejs
-RUN apt-get install -y npm
+# checkmm-ts: install Node.js (which includes npm) from nodejs.org
+ARG NODE_VERSION=v26.13.1
+RUN case "$(dpkg --print-architecture)" in \
+      amd64) NODE_ARCH=x64 ;; \
+      arm64) NODE_ARCH=arm64 ;; \
+      *) echo "unsupported architecture" && exit 1 ;; \
+    esac && \
+    curl -fsSL "https://nodejs.org/dist/$NODE_VERSION/node-$NODE_VERSION-linux-$NODE_ARCH.tar.gz" \
+      | tar -xz -C /usr/local --strip-components=1 --exclude='*.md' --exclude=LICENSE
 
 # mmj2: add JRE
 RUN apt-get install -y openjdk-17-jre
@@ -29,7 +35,11 @@ RUN { \
       . /etc/os-release && echo "$PRETTY_NAME"; \
       echo; \
       echo "== apt packages =="; \
-      dpkg-query -W -f='${Package} ${Version}\n' bash curl zip git hyperfine nodejs npm openjdk-17-jre python3; \
+      dpkg-query -W -f='${Package} ${Version}\n' bash curl zip git hyperfine openjdk-17-jre python3; \
+      echo; \
+      echo "== Node.js (nodejs.org) =="; \
+      echo "node $(node --version)"; \
+      echo "npm $(npm --version)"; \
     } > /versions.txt
 
 # define the metamath-build container
