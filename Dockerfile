@@ -21,7 +21,7 @@ RUN case "$(dpkg --print-architecture)" in \
       | tar -xz -C /usr/local --strip-components=1 --exclude='*.md' --exclude=LICENSE
 
 # mmj2: add JRE
-RUN apt-get install -y openjdk-17-jre
+RUN apt-get install -y openjdk-25-jre
 
 # mmverify.py: add Python
 RUN apt-get install -y python3
@@ -35,7 +35,7 @@ RUN { \
       . /etc/os-release && echo "$PRETTY_NAME"; \
       echo; \
       echo "== apt packages =="; \
-      dpkg-query -W -f='${Package} ${Version}\n' bash curl zip git hyperfine openjdk-17-jre python3; \
+      dpkg-query -W -f='${Package} ${Version}\n' bash curl zip git hyperfine openjdk-25-jre python3; \
       echo; \
       echo "== Node.js (nodejs.org) =="; \
       echo "node $(node --version)"; \
