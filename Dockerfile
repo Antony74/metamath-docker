@@ -11,6 +11,7 @@ RUN apt-get install -y git
 RUN apt-get install -y hyperfine
 
 # checkmm-ts: install Node.js (which includes npm) from nodejs.org
+RUN apt-get install -y libatomic1
 ARG NODE_VERSION=v26.13.1
 RUN case "$(dpkg --print-architecture)" in \
       amd64) NODE_ARCH=x64 ;; \
@@ -19,6 +20,10 @@ RUN case "$(dpkg --print-architecture)" in \
     esac && \
     curl -fsSL "https://nodejs.org/dist/$NODE_VERSION/node-$NODE_VERSION-linux-$NODE_ARCH.tar.gz" \
       | tar -xz -C /usr/local --strip-components=1 --exclude='*.md' --exclude=LICENSE
+
+# upgrade the npm bundled with Node.js, due to advisories in the npm bundled with node
+ARG NPM_VERSION=12.2.3
+RUN npm install --global npm@$NPM_VERSION
 
 # mmj2: add JRE
 RUN apt-get install -y openjdk-25-jre
