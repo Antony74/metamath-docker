@@ -28,11 +28,20 @@ will pull from dockerhub if you don't have a local build.
 
 ## Regression tests
 
-The tests live in the [test](test) directory and are not run as part of `docker build`. To build the image and run them:
+The tests live in the `test` directory and are not run as part of `docker build`. To build the image and run them:
 
     docker compose -f test/compose.yaml run --rm --build test
 
-This runs each command in [verifier-commands](verifier-commands) against set.mm and expects an exit code of 0. Note that some verifiers (e.g. metamath.exe) exit with 0 even when verification fails, so this mainly checks that every tool is installed and runs.
+This runs each command in [verifier-commands](verifier-commands) against set.mm and expects an exit code of 0. Note that some verifiers (e.g. metamath.exe) exit with 0 even when verification fails, so this mainly checks the advertised commands run, and that every tool is installed and runs.
 
-It then runs the [metamath-test](https://github.com/david-a-wheeler/metamath-test) suite for all drivers, which checks that each verifier accepts a set of good .mm files and rejects a set of bad ones.
+The regression tests then runs the [metamath-test](https://github.com/david-a-wheeler/metamath-test) suite for all drivers, which checks that each verifier accepts a set of good .mm files and rejects a set of bad ones.
 
+## Security advisories
+
+    docker scout quickview akb74/metamath-cmds
+
+gives a one-line summary of the counts by severity, and
+
+    docker scout cves akb74/metamath-cmds
+
+lists each advisory, grouped by package, with its severity and the version that fixes it.
